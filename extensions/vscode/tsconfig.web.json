@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out",
+    "module": "ES2022",
+    "moduleResolution": "bundler"
+  },
+  "include": ["src/extension.web.ts"],
+  "references": []
+}
