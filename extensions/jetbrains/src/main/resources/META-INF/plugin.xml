@@ -1,0 +1,53 @@
+<idea-plugin>
+    <id>com.hebrewpythonlens.plugin</id>
+    <name>Hebrew Python Lens</name>
+    <vendor email="support@hebrewpythonlens.com" url="https://github.com/yourusername/hebrew-python-lens">Hebrew Python Lens</vendor>
+
+    <description><![CDATA[
+        שכבת תצוגה דו-כיוונית בעברית לכתיבת קוד Python.
+        
+        <p>הפלאגין מאפשר לכתוב קוד Python בעברית, תוך שמירה על תאימות מלאה עם סטנדרטים בינלאומיים.</p>
+        
+        <h3>תכונות:</h3>
+        <ul>
+            <li>תרגום אוטומטי של מילות מפתח ופונקציות מובנות לעברית</li>
+            <li>תרגום בזמן אמת עם debouncing</li>
+            <li>מצב תצוגה דו-כיווני (הקוד נשמר באנגלית, מוצג בעברית)</li>
+            <li>תמיכה בכל סביבות JetBrains התומכות ב-Python</li>
+        </ul>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h3>גרסה 1.0.0</h3>
+        <ul>
+            <li>שחרור ראשוני</li>
+            <li>תמיכה במילות מפתח עיקריות ב-Python</li>
+            <li>תמיכה בפונקציות מובנות נפוצות</li>
+            <li>תרגום בזמן אמת</li>
+        </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.python</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.hebrewpythonlens.core.HebrewDictionary"/>
+        <applicationService serviceImplementation="com.hebrewpythonlens.core.PythonASTParser"/>
+        <editorFactoryListener implementation="com.hebrewpythonlens.editor.EditorFactoryListener"/>
+    </extensions>
+
+    <actions>
+        <action id="HebrewPythonLens.Toggle" class="com.hebrewpythonlens.actions.ToggleAction" text="Toggle Hebrew Python Lens"
+                description="Toggle Hebrew Python Lens on/off">
+            <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+            <keyboard-shortcut keymap="$default" first-keystrokestroke="ctrl shift H"/>
+        </action>
+        <action id="HebrewPythonLens.TranslateToHebrew" class="com.hebrewpythonlens.actions.TranslateToHebrewAction" 
+                text="Translate to Hebrew" description="Translate current file to Hebrew">
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="HebrewPythonLens.Toggle"/>
+        </action>
+        <action id="HebrewPythonLens.TranslateToEnglish" class="com.hebrewpythonlens.actions.TranslateToEnglishAction" 
+                text="Translate to English" description="Translate current file to English">
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="HebrewPythonLens.TranslateToHebrew"/>
+        </action>
+    </actions>
+</idea-plugin>

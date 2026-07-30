@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-core:
+    name: Test Core Library
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install pnpm
+      uses: pnpm/action-setup@v2
+      with:
+        version: 8
+    
+    - name: Install dependencies
+      run: pnpm install
+    
+    - name: Build core library
+      run: pnpm --filter @hebrew-python-lens/core build
+    
+    - name: Test core library
+      run: pnpm --filter @hebrew-python-lens/core test
+
+  test-vscode-extension:
+    name: Test VS Code Extension
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install pnpm
+      uses: pnpm/action-setup@v2
+      with:
+        version: 8
+    
+    - name: Install dependencies
+      run: pnpm install
+    
+    - name: Build VS Code extension
+      run: pnpm --filter hebrew-python-lens-vscode compile
+    
+    - name: Lint VS Code extension
+      run: pnpm --filter hebrew-python-lens-vscode lint
+
+  test-jetbrains-plugin:
+    name: Test JetBrains Plugin
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+    
+    - name: Grant execute permission for gradlew
+      run: chmod +x extensions/jetbrains/gradlew
+    
+    - name: Build JetBrains plugin
+      run: cd extensions/jetbrains && ./gradlew build
+    
+    - name: Test JetBrains plugin
+      run: cd extensions/jetbrains && ./gradlew test
+
+  validate-dictionary:
+    name: Validate Hebrew Dictionary
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+    
+    - name: Install pnpm
+      uses: pnpm/action-setup@v2
+      with:
+        version: 8
+    
+    - name: Install dependencies
+      run: pnpm install
+    
+    - name: Validate dictionary JSON
+      run: node scripts/validate_dictionary.js
+
+  lint-all:
+    name: Lint All Packages
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install pnpm
+      uses: pnpm/action-setup@v2
+      with:
+        version: 8
+    
+    - name: Install dependencies
+      run: pnpm install
+    
+    - name: Lint all packages
+      run: pnpm lint

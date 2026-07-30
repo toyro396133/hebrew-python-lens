@@ -1,0 +1,96 @@
+{
+  "name": "hebrew-python-lens-vscode",
+  "displayName": "Hebrew Python Lens",
+  "description": "שכבת תצוגה דו-כיוונית בעברית לכתיבת קוד Python",
+  "version": "1.0.0",
+  "publisher": "your-publisher-name",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "python",
+    "hebrew",
+    "translation",
+    "localization",
+    "rtl"
+  ],
+  "activationEvents": [
+    "onLanguage:python"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "hebrewPythonLens.toggle",
+        "title": "Toggle Hebrew Python Lens"
+      },
+      {
+        "command": "hebrewPythonLens.translateToHebrew",
+        "title": "Translate Current File to Hebrew"
+      },
+      {
+        "command": "hebrewPythonLens.translateToEnglish",
+        "title": "Translate Current File to English"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "hebrewPythonLens.toggle",
+          "when": "editorLangId == python"
+        },
+        {
+          "command": "hebrewPythonLens.translateToHebrew",
+          "when": "editorLangId == python"
+        },
+        {
+          "command": "hebrewPythonLens.translateToEnglish",
+          "when": "editorLangId == python"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Hebrew Python Lens",
+      "properties": {
+        "hebrewPythonLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable Hebrew Python Lens"
+        },
+        "hebrewPythonLens.debounceDelay": {
+          "type": "number",
+          "default": 300,
+          "description": "Debounce delay in milliseconds for translation"
+        },
+        "hebrewPythonLens.showOriginalOnHover": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show original English code on hover"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.10.6",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "@hebrew-python-lens/core": "workspace:*"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "hebrew-python-lens",
+  "version": "1.0.0",
+  "description": "שכבת תצוגה דו-כיוונית בעברית לכתיבת קוד Python",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "extensions/*"
+  ],
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "clean": "pnpm -r clean",
+    "release": "pnpm changeset version && pnpm install && git add ."
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.1",
+    "typescript": "^5.3.3",
+    "prettier": "^3.1.1",
+    "eslint": "^8.56.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/hebrew-python-lens.git"
+  },
+  "keywords": [
+    "python",
+    "hebrew",
+    "ide",
+    "extension",
+    "translation",
+    "localization"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
