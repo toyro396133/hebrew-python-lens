@@ -1,5 +1,8 @@
-export { HebrewDictionary, TranslationMap } from './dictionary';
-export { PythonASTParser, TokenInfo } from './ast_parser';
-export { DebouncedTranslator, TranslationCallback } from './debounced_translator';
+export { HebrewDictionary } from './dictionary';
+export type { TranslationMap, ModuleTranslationMap, ApiMorphemeMap, TranslatedApiName } from './types';
+export { PythonASTParser } from './ast_parser';
+export type { TokenInfo } from './ast_parser';
+export { DebouncedTranslator } from './debounced_translator';
+export type { TranslationCallback } from './debounced_translator';
 
-export * from './types';
+export type { TranslationResult, ParseResult } from './types';

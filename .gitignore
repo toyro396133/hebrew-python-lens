@@ -23,6 +23,11 @@ out/
 *.swo
 *~
 
+# Temp / Editor
+*~
+*.swp
+*.swo
+
 # Logs
 *.log
 npm-debug.log*

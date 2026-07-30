@@ -25,14 +25,14 @@ export class DebouncedTranslator {
   }
 
   public translate(code: string): void {
+    // Don't process if code hasn't changed (check BEFORE clearing)
+    if (code === this.lastCode) {
+      return;
+    }
+
     // Clear previous timer
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer);
-    }
-
-    // Don't process if code hasn't changed
-    if (code === this.lastCode) {
-      return;
     }
 
     this.lastCode = code;
