@@ -3,13 +3,13 @@
  * report_translation_quality.js
  *
  * Generates a quality report for every translation in
- * packages/core/src/module_translations.json, splitting the 298 entries into:
+ * packages/core/src/module_translations.json, splitting every entry into:
  *
- *   A. כתוב ידנית (hand-written)  — all 194 PUBLIC modules. Origin: the
+ *   A. כתוב ידנית (hand-written)  — all PUBLIC modules. Origin: the
  *      original 85 entries plus a hand-authored Hebrew map for every public
  *      stdlib module. These are semantic, verified Hebrew translations.
  *
- *   B. נוצר אוטומטית (auto-generated) — all 104 INTERNAL (_-prefixed)
+ *   B. נוצר אוטומטית (auto-generated) — all INTERNAL (_-prefixed)
  *      modules, produced by the dictionary generator. Split further into:
  *        B1. תרגום סמנטי  — real Hebrew words (STEM map), acceptable quality.
  *        B2. תעתיק פונטי  — letter-by-letter phonetic rendering of the English
@@ -246,7 +246,7 @@ push();
 /* Hand-written public */
 push("## ✍️ כתוב ידנית — מודולים ציבוריים");
 push();
-push("כל 194 המודולים הציבוריים תורגמו ידנית לעברית סמנטית:");
+push(`כל ${counts.hand} המודולים הציבוריים תורגמו ידנית לעברית סמנטית:`);
 push();
 const hand = entries.filter((x) => x.bucket === "hand");
 for (const e of hand) {
