@@ -1,0 +1,138 @@
+name: Stdlib Coverage — Monthly Watch
+
+# Runs monthly (and on demand) against the NEWEST stable Python so that any
+# module added to sys.stdlib_module_names by a future CPython release is
+# detected the day it lands — the dictionary can never silently fall behind.
+#
+# If coverage drops below 100%, this workflow opens an issue listing the
+# missing modules so the dictionary is updated before users hit them.
+
+on:
+  schedule:
+    # 1st of every month, 05:17 UTC (odd minute avoids peak scheduler load)
+    - cron: "17 5 1 * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write # to auto-open the "missing modules" issue
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  watch:
+    name: Verify 100% stdlib coverage on newest Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # Newest stable Python — when a new CPython release adds modules,
+      # verify_stdlib_coverage.js compares against its sys.stdlib_module_names.
+      - name: Set up newest Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Run stdlib coverage verification
+        id: verify
+        run: node scripts/verify_stdlib_coverage.js --json > /tmp/coverage.json
+        continue-on-error: true # we handle the failure below (issue + summary)
+
+      - name: Summarize coverage
+        run: |
+          node -e "
+            const fs = require('fs');
+            const r = JSON.parse(fs.readFileSync('/tmp/coverage.json', 'utf8'));
+            const missing = r.missing || [];
+            console.log('stdlib modules:', r.stdlibModules);
+            console.log('translated:    ', r.translatedModules);
+            console.log('coverage:      ' + r.coveragePercent + '%');
+            if (r.ok) {
+              console.log('✅ All stdlib modules are translated.');
+            } else {
+              console.log('❌ Missing ' + missing.length + ' modules:');
+              for (const m of missing) console.log('   - ' + m);
+            }
+          "
+
+      - name: Write job summary
+        run: |
+          node -e "
+            const fs = require('fs');
+            const r = JSON.parse(fs.readFileSync('/tmp/coverage.json', 'utf8'));
+            const missing = r.missing || [];
+            const lines = [
+              '## Stdlib coverage (newest Python)',
+              '',
+              '**Coverage:** ' + r.coveragePercent + '% (' + r.translatedModules + '/' + r.stdlibModules + ' modules)',
+              r.ok
+                ? '✅ The dictionary covers every module in the newest Python stdlib.'
+                : '❌ **' + missing.length + ' module(s) are missing** — see the opened issue.',
+            ];
+            fs.writeFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          "
+
+      - name: Open issue for missing modules
+        if: steps.verify.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Quoted heredoc: bash performs ZERO interpolation, so the backticks
+          # in the markdown body are literal (no command substitution). Body is
+          # written to a temp file and passed via --body-file (real newlines).
+          node <<'EOF'
+          const fs = require('fs');
+          const { execSync } = require('child_process');
+          const r = JSON.parse(fs.readFileSync('/tmp/coverage.json', 'utf8'));
+          const title = 'stdlib coverage: ' + r.missing.length + ' module(s) need translation';
+
+          // Avoid duplicate issues across consecutive monthly runs.
+          let exists = false;
+          try {
+            const out = execSync('gh issue list --state open --search "stdlib coverage" --json title', {
+              encoding: 'utf8',
+            });
+            exists = JSON.parse(out).some((i) => i.title === title);
+          } catch {}
+          if (exists) {
+            console.log('An issue with this title is already open — skipping.');
+            process.exit(0);
+          }
+
+          const body = [
+            'A newer Python standard library contains modules not yet translated in the dictionary.',
+            '',
+            '**Current coverage:** ' + r.coveragePercent + '% (' + r.translatedModules + '/' + r.stdlibModules + ')',
+            '',
+            '**Missing modules:**',
+            '```',
+            r.missing.join('\n'),
+            '```',
+            '',
+            '### Fix',
+            '1. Add Hebrew translations for each module above to `packages/core/src/module_translations.json`.',
+            '2. Refresh the snapshot with: `node scripts/update_stdlib_snapshot.js`.',
+            '3. Verify locally: `node scripts/verify_stdlib_coverage.js` (must exit 0).',
+            '4. Run `pnpm --filter @hebrew-python-lens/core test`.',
+          ].join('\n');
+          fs.writeFileSync('/tmp/issue_body.md', body);
+          execSync('gh issue create --title ' + JSON.stringify(title) + ' --body-file /tmp/issue_body.md', {
+            stdio: 'inherit',
+          });
+          EOF
+
+      # Keep the job visibly red when modules are missing, even though the
+      # verify step used continue-on-error so the issue step could run.
+      - name: Fail when stdlib coverage is incomplete
+        if: steps.verify.outcome == 'failure'
+        run: |
+          echo "❌ Missing modules detected — see the opened issue."
+          exit 1
