@@ -8,27 +8,33 @@
     "extensions/*"
   ],
   "scripts": {
-    "build": "pnpm -r build",
-    "test": "pnpm -r test",
-    "lint": "pnpm -r lint",
-    "clean": "pnpm -r clean",
-    "release": "pnpm changeset version && pnpm install && git add ."
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "pnpm -r exec tsc --noEmit",
+    "clean": "turbo run clean",
+    "dev:web": "turbo run dev --filter=hebrew-python-lens-web",
+    "changeset:version": "pnpm changeset version && pnpm install",
+    "changeset:publish": "pnpm --filter @hebrew-python-lens/core publish --access public --no-git-checks",
+    "release": "pnpm changeset:version && git add ."
   },
   "devDependencies": {
-    "@changesets/cli": "^2.27.1",
     "@changesets/changelog-github": "^0.5.0",
-    "typescript": "^5.3.3",
-    "prettier": "^3.1.1",
+    "@changesets/cli": "^2.27.1",
+    "@vscode/vsce": "^2.22.0",
     "eslint": "^8.56.0",
-    "@vscode/vsce": "^2.22.0"
+    "prettier": "^3.1.1",
+    "turbo": "^2.10.7",
+    "typescript": "^5.3.3"
   },
   "engines": {
     "node": ">=18.0.0",
     "pnpm": ">=8.0.0"
   },
+  "packageManager": "pnpm@11.9.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/hebrew-python-lens.git"
+    "url": "https://github.com/toyro396133/hebrew-python-lens.git"
   },
   "keywords": [
     "python",
@@ -38,6 +44,6 @@
     "translation",
     "localization"
   ],
-  "author": "Your Name",
+  "author": "Hebrew Python Lens",
   "license": "MIT"
 }

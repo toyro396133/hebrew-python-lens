@@ -1,0 +1,177 @@
+name: Canary — VS Code Pre-Release
+
+on:
+  push:
+    branches: [canary]
+  pull_request:
+    types: [labeled]
+    branches: [main]
+
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '9'
+  # Dynamically read the base version from package.json at runtime
+
+jobs:
+  # ── Version bump + build ──
+  build-canary:
+    name: Build Canary
+    runs-on: ubuntu-latest
+    if: >
+      github.ref == 'refs/heads/canary' ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'canary')
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build core & extension
+        run: |
+          pnpm --filter @hebrew-python-lens/core build
+          pnpm --filter hebrew-python-lens-vscode compile
+
+      - name: Set canary version
+        id: version
+        working-directory: extensions/vscode
+        run: |
+          node -e "
+            const pkg = require('./package.json');
+            const baseVer = pkg.version;
+            const canaryVer = baseVer.replace(/(-.+)?$/, '-canary.' + '${{ github.run_number }}');
+            pkg.version = canaryVer;
+            require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2));
+            console.log('Canary version:', canaryVer);
+          "
+          echo "version=$(node -e "const pkg = require('./package.json'); console.log(pkg.version);")" >> $GITHUB_OUTPUT
+
+      - name: Package canary .vsix
+        working-directory: extensions/vscode
+        run: npx @vscode/vsce package --out ../../hebrew-python-lens-canary.vsix
+
+      - name: Upload canary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: canary-extension
+          path: hebrew-python-lens-canary.vsix
+
+  # ── Publish to VS Code Marketplace (Pre-Release) ──
+  publish-canary:
+    name: Publish Canary
+    runs-on: ubuntu-latest
+    needs: [build-canary]
+    if: github.ref == 'refs/heads/canary'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build core & extension
+        run: |
+          pnpm --filter @hebrew-python-lens/core build
+          pnpm --filter hebrew-python-lens-vscode compile
+
+      - name: Set canary version
+        working-directory: extensions/vscode
+        run: |
+          node -e "
+            const pkg = require('./package.json');
+            const baseVer = pkg.version;
+            const canaryVer = baseVer.replace(/(-.+)?$/, '-canary.' + '${{ github.run_number }}');
+            pkg.version = canaryVer;
+            require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2));
+          "
+
+      - name: Azure login (Entra ID)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Publish pre-release to Marketplace
+        working-directory: extensions/vscode
+        run: npx @vscode/vsce publish --azure-credential --pre-release
+
+      - name: Publish pre-release to Open VSX
+        working-directory: extensions/vscode
+        run: npx ovsx publish -p ${{ secrets.OVSX_TOKEN }} --pre-release
+        continue-on-error: true
+
+  # ── Comment canary download link on PR ──
+  comment-pr:
+    name: Comment Canary Link
+    runs-on: ubuntu-latest
+    needs: [build-canary]
+    if: github.event_name == 'pull_request' && github.event.label.name == 'canary'
+
+    steps:
+      - name: Download canary artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: canary-extension
+
+      - name: Upload .vsix as release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: canary-${{ github.event.pull_request.number }}
+          path: hebrew-python-lens-canary.vsix
+
+      - name: Find or update comment
+        uses: peter-evans/find-comment@v3
+        id: find
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: '🐦 Canary Build'
+
+      - name: Create or update comment
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          comment-id: ${{ steps.find.outputs.comment-id }}
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            ## 🐦 Canary Build Available
+
+            A **pre-release canary build** was created for this PR.
+
+            | Detail | Value |
+            |--------|-------|
+            | 📦 **Version** | `${{ needs.build-canary.outputs.version }}` |
+            | 📥 **Download** | `hebrew-python-lens-canary.vsix` (attached to this run) |
+
+            ### To install:
+            1. Download the `.vsix` artifact from this workflow run
+            2. In VS Code: `Extensions → ... → Install from VSIX...`
+            3. Select the downloaded file
+            4. Reload when prompted
+
+            **Note**: Canary builds are unstable and intended for testing only.
+          edit-mode: replace

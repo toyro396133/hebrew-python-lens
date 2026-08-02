@@ -16,7 +16,7 @@
 
 ```lua
 use {
-  'yourusername/hebrew-python-lens',
+  'toyro396133/hebrew-python-lens',
   config = function()
     require('hebrew_python_lens').setup({
       enabled = true,
@@ -31,7 +31,7 @@ use {
 
 ```lua
 {
-  'yourusername/hebrew-python-lens',
+  'toyro396133/hebrew-python-lens',
   config = function()
     require('hebrew_python_lens').setup({
       enabled = true,

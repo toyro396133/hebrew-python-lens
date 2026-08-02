@@ -147,4 +147,93 @@ describe('PythonASTParser', () => {
       expect(result).toBe(code);
     });
   });
+
+  describe('`#` inside strings (regression: x = "#notacomment")', () => {
+    it('should NOT treat a # inside a double-quoted string as a comment', () => {
+      const tokens = parser.parse('x = "#notacomment"');
+      const commentTokens = tokens.filter(t => t.type === 'comment');
+      const stringTokens = tokens.filter(t => t.type === 'string');
+      expect(commentTokens.length).toBe(0);
+      expect(stringTokens.length).toBe(1);
+    });
+
+    it('should parse keywords AFTER a string that contains a #', () => {
+      const tokens = parser.parse('x = "#hash" if True else 1');
+      expect(tokens.find(t => t.type === 'keyword' && t.text === 'if')).toBeDefined();
+      expect(tokens.find(t => t.type === 'keyword' && t.text === 'True')).toBeDefined();
+      expect(tokens.find(t => t.type === 'keyword' && t.text === 'else')).toBeDefined();
+    });
+
+    it('should keep a # inside a string with an escaped quote as string content', () => {
+      // x = 'it\'s # not a comment' — the # is inside the string
+      const tokens = parser.parse("x = 'it\\'s # not a comment'");
+      expect(tokens.filter(t => t.type === 'comment').length).toBe(0);
+      // `not` inside the string must not become a keyword
+      expect(tokens.some(t => t.type === 'keyword' && t.text === 'not')).toBe(false);
+    });
+
+    it('should keep a # inside a double-quoted string with escaped quotes', () => {
+      // Python: x = "say \"hi\" # still string" — the escaped quotes must not
+      // end the string, so the # stays inside it (one string token, no comment)
+      const tokens = parser.parse('x = "say \\"hi\\" # still string"');
+      const stringTokens = tokens.filter(t => t.type === 'string');
+      expect(tokens.filter(t => t.type === 'comment').length).toBe(0);
+      expect(stringTokens.length).toBe(1);
+      expect(stringTokens[0].text).toContain('#');
+    });
+
+    it('should NOT treat a # inside a single-line triple-quoted string as a comment', () => {
+      const tokens = parser.parse('x = """# not a comment"""');
+      expect(tokens.filter(t => t.type === 'comment').length).toBe(0);
+      expect(tokens.filter(t => t.type === 'string').length).toBe(1);
+    });
+
+    it('should handle # inside a multi-line triple-quoted docstring', () => {
+      const code = `"""\n# not a comment\nif for print\n"""\nif True:`;
+      const tokens = parser.parse(code);
+      // No comment tokens anywhere — the docstring is one string token
+      expect(tokens.filter(t => t.type === 'comment').length).toBe(0);
+      // Only the real `if` on the last line is a keyword
+      const ifTokens = tokens.filter(t => t.type === 'keyword' && t.text === 'if');
+      expect(ifTokens.length).toBe(1);
+      expect(ifTokens[0].startLine).toBe(4);
+    });
+
+    it('should detect a REAL comment after a string that contains a #', () => {
+      const tokens = parser.parse('x = "#hash" # real comment if');
+      const commentTokens = tokens.filter(t => t.type === 'comment');
+      expect(commentTokens.length).toBe(1);
+      expect(commentTokens[0].text).toBe('# real comment if');
+      // `if` inside the real comment must NOT be a keyword
+      expect(tokens.some(t => t.type === 'keyword' && t.text === 'if')).toBe(false);
+    });
+
+    it('should report correct line/column boundaries when strings contain #', () => {
+      const tokens = parser.parse('x = "#hash"\nif True:');
+      const ifToken = tokens.find(t => t.text === 'if');
+      const trueToken = tokens.find(t => t.text === 'True');
+      expect(ifToken?.startLine).toBe(1);
+      expect(ifToken?.startColumn).toBe(0);
+      expect(trueToken?.startLine).toBe(1);
+      expect(trueToken?.startColumn).toBe(3);
+    });
+
+    it('should translate keywords but preserve strings containing # (toHebrew)', () => {
+      const result = parser.translateCodeToHebrew('x = "#notacomment"\nif True:');
+      expect(result).toBe('x = "#notacomment"\nאם אמת:');
+    });
+
+    it('should not reverse-translate Hebrew inside a string containing #', () => {
+      // `לא` (Hebrew for `not`) inside a string must not be converted
+      const result = parser.translateCodeToEnglish('x = "#לא"\nאם True:');
+      expect(result).toBe('x = "#לא"\nif True:');
+    });
+
+    it('should keep # inside string and still parse a following comment', () => {
+      const tokens = parser.parse('x = "#a" # b');
+      const commentTokens = tokens.filter(t => t.type === 'comment');
+      expect(commentTokens.length).toBe(1);
+      expect(commentTokens[0].text).toBe('# b');
+    });
+  });
 });

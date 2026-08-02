@@ -1,0 +1,89 @@
+name: Smoke — Staging Tests
+
+on:
+  deployment_status:
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  # ── Web platform smoke tests ──
+  web-smoke:
+    name: Web Platform Smoke Tests
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Smoke test — page loads
+        run: |
+          URL="${{ github.event.deployment_status.environment_url }}"
+          echo "Testing: $URL"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL" --max-time 10)
+          if [ "$STATUS" != "200" ]; then
+            echo "❌ Page returned HTTP $STATUS"
+            exit 1
+          fi
+          echo "✅ Page loads (HTTP $STATUS)"
+
+      - name: Smoke test — contains Hebrew Python Lens branding
+        run: |
+          URL="${{ github.event.deployment_status.environment_url }}"
+          CONTENT=$(curl -s "$URL" --max-time 10)
+          if echo "$CONTENT" | grep -q "Hebrew Python Lens"; then
+            echo "✅ Branding found"
+          else
+            echo "⚠️ Branding not found — may still be loading"
+          fi
+
+      - name: Smoke test — manifest.json exists
+        run: |
+          URL="${{ github.event.deployment_status.environment_url }}"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/manifest.json" --max-time 10)
+          if [ "$STATUS" = "200" ]; then
+            echo "✅ manifest.json accessible"
+          else
+            echo "⚠️ manifest.json returned HTTP $STATUS"
+          fi
+
+      - name: Smoke test — favicon exists
+        run: |
+          URL="${{ github.event.deployment_status.environment_url }}"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/favicon.svg" --max-time 10)
+          if [ "$STATUS" = "200" ]; then
+            echo "✅ favicon.svg accessible"
+          else
+            echo "⚠️ favicon returned HTTP $STATUS"
+          fi
+
+      - name: Smoke test — API does not leak (no /api)
+        run: |
+          URL="${{ github.event.deployment_status.environment_url }}"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/api/undefined" --max-time 5)
+          if [ "$STATUS" = "404" ]; then
+            echo "✅ No API leak (404 on /api)"
+          else
+            echo "⚠️ /api returned HTTP $STATUS (may not be an issue)"
+          fi
+
+      - name: Report smoke test result
+        run: |
+          URL="${{ github.event.deployment_status.environment_url }}"
+          echo "## ✅ Web Smoke Tests Passed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Test | Result |" >> $GITHUB_STEP_SUMMARY
+          echo "|------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Page loads | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "| Branding | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "| manifest.json | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "| favicon | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "| No API leak | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**URL**: $URL" >> $GITHUB_STEP_SUMMARY

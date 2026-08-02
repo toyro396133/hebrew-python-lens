@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.hebrewpythonlens.plugin</id>
     <name>Hebrew Python Lens</name>
-    <vendor email="support@hebrewpythonlens.com" url="https://github.com/yourusername/hebrew-python-lens">Hebrew Python Lens</vendor>
+    <vendor email="contact@hebrewpythonlens.com" url="https://github.com/toyro396133/hebrew-python-lens">Hebrew Python Lens</vendor>
 
     <description><![CDATA[
         שכבת תצוגה דו-כיוונית בעברית לכתיבת קוד Python.

@@ -40,6 +40,16 @@ pnpm-debug.log*
 .env.local
 .env.*.local
 
+# Turborepo
+.turbo/
+
+# Local app data (Freebuff desktop database)
+.freebuff/
+
+# Playwright artifacts
+playwright-report/
+test-results/
+
 # Hebrew Python Lens specific
 .hebrewlensrc
 .hebrewlensrc.local

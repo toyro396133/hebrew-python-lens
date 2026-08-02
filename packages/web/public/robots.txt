@@ -1,0 +1,9 @@
+# Hebrew Python Lens — robots.txt
+# Note: Hash-based routes (/#/releases, /#/demo) cannot be disallowed via robots.txt
+# because crawlers never receive the hash fragment from web servers.
+# Use <meta name="robots"> tags in pages that should not be indexed instead.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://hebrew-python-lens.vercel.app/sitemap.xml

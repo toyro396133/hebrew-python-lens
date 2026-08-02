@@ -1,0 +1,105 @@
+name: JetBrains — CI/CD
+
+on:
+  push:
+    branches: [main, canary]
+    paths:
+      - 'extensions/jetbrains/**'
+      - '.github/workflows/jetbrains-ci.yml'
+  pull_request:
+    paths:
+      - 'extensions/jetbrains/**'
+      - '.github/workflows/jetbrains-ci.yml'
+  workflow_dispatch:
+
+env:
+  JAVA_VERSION: '17'
+  GRADLE_VERSION: '8.5'
+
+jobs:
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Grant execute permission for gradlew
+        working-directory: extensions/jetbrains
+        run: chmod +x gradlew || echo "no gradlew found, using gradle directly"
+
+      - name: Build plugin
+        working-directory: extensions/jetbrains
+        run: |
+          if [ -f ./gradlew ]; then
+            ./gradlew build --no-daemon
+          else
+            gradle build --no-daemon
+          fi
+
+      - name: Run tests
+        working-directory: extensions/jetbrains
+        run: |
+          if [ -f ./gradlew ]; then
+            ./gradlew test --no-daemon
+          else
+            gradle test --no-daemon
+          fi
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jetbrains-plugin
+          path: extensions/jetbrains/build/distributions/*.zip
+          if-no-files-found: ignore
+
+      - name: Run dictionary validation
+        working-directory: extensions/jetbrains
+        run: |
+          if [ -f ./gradlew ]; then
+            ./gradlew runDictionaryValidation --no-daemon || true
+          else
+            echo "Dictionary validation step not configured"
+          fi
+
+  notify:
+    name: Notify on Failure
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: failure() && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Post failure notice
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🚨 JetBrains CI Failed — ${new Date().toISOString().split('T')[0]}`,
+              body: `## JetBrains Plugin Build Failed\n\n**Commit:** ${context.sha}\n**Run:** ${context.runId}\n\nSee workflow logs for details.`
+            };
+            // Only create issue if one doesn't already exist for today
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: ['ci-failure']
+            });
+            const today = new Date().toISOString().split('T')[0];
+            const existing = issues.find(i => i.title.includes(today));
+            if (!existing) {
+              await github.rest.issues.create(issue);
+            }

@@ -187,9 +187,40 @@ pnpm test
 2. צור branch חדש: `git checkout -b feature/my-new-feature`
 3. בצע את השינויים
 4. הרץ את הבדיקות: `pnpm test`
-5. Commit את השינויים: `git commit -m 'Add some feature'`
-6. Push ל-branch: `git push origin feature/my-new-feature`
-7. פתח Pull Request
+5. הוסף קובץ changeset (ראה להלן)
+6. Commit את השינויים: `git commit -m 'Add some feature'`
+7. Push ל-branch: `git push origin feature/my-new-feature`
+8. פתח Pull Request
+
+### הוספת changeset (חובה לכל PR שמשנה חבילה)
+
+הפרויקט משתמש ב-Changesets לניהול גרסאות ושחרורים אוטומטיים. כל PR שמשנה
+חבילה (`packages/*`) חייב לכלול קובץ changeset — אחרת ה-CI ייכשל
+(`pnpm changeset status --since=origin/main`).
+
+```bash
+pnpm changeset
+```
+
+בחר את גודל השינוי (`patch` לתיקון באג, `minor` לתכונה חדשה, `major` לשבירת
+תאימות) ותאר את השינוי — התיאור יופיע אוטומטית ב-CHANGELOG בעת השחרור.
+
+**חשוב:** אין לערוך ידנית את סקשן ה-`[Unreleased]` ב-CHANGELOG — הערכים נוצרים
+אוטומטית מה-changesets בתהליך השחרור (`pnpm changeset:version`), וכתיבה ידנית
+תיצור כפילויות.
+
+### תהליך השחרור (אוטומטי)
+
+ברגע שה-PR ממוזג ל-main, תהליך `release.yml` מבצע אוטומטית:
+
+1. `pnpm changeset:version` — עדכון גרסאות, כתיבת CHANGELOG ומחיקת קבצי
+   ה-changeset שנצרכו, כולל סנכרון ה-lockfile.
+2. פתיחת PR בשם "chore(release): version packages" עם השינויים.
+3. לאחר מיזוגו — פרסום `@hebrew-python-lens/core` ל-npm, הרחבת VS Code
+   ל-Marketplace/Open VSX, אריזת ה-.vsix/פלאגין JetBrains, ושחרור GitHub עם
+   הקבצים.
+
+פרטים נוספים: [`.changeset/README.md`](.changeset/README.md).
 
 ## דיווח באגים
 
@@ -215,6 +246,7 @@ pnpm test
 ## תיעוד
 
 אם אתה מוסיף תכונה חדשה, אנא עדכן את התיעוד:
+
 - עדכן את ה-README הראשי
 - הוסף הערות לקוד במקומות המתאימים
 - עדכן את קובצי ה-README של ההרחבות
@@ -222,6 +254,13 @@ pnpm test
 ## רישיון
 
 על ידי תרומה לפרויקט, אתה מסכים שהתרומה שלך תהיה תחת רישיון MIT.
+
+## לפני הפצה
+
+לפני כל שחרור, קרא את [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) — הוא מפרט
+את כל ה-placeholders הנותרים, ה-secrets שיש להגדיר ב-GitHub, וצעדי הוולידציה
+הנדרשים. הריצו גם `node scripts/check_placeholders.js` לוודא שלא נותרו
+placeholders.
 
 ## קהילה
 

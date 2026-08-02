@@ -88,18 +88,18 @@ export class Translator {
   translateModule(name: string): string | null { return this.moduleToHebrew.get(name) || null }
   reverseTranslateModule(hebrew: string): string | null { return this.hebrewToModule.get(hebrew) || null }
 
-  /** Check if a position in code is inside a string or comment (simple line-based) */
+  /**
+   * Check if a position in code is inside a string or comment (line-based).
+   *
+   * Scans the line while tracking quote state so a `#` inside a string
+   * (e.g. x = "#notacomment") is NOT treated as the start of a comment.
+   * Handles single/double quotes and backslash escapes.
+   */
   private isInsideStringOrComment(code: string, position: number): boolean {
     // Find the start of the current line
     const lineStart = code.lastIndexOf('\n', position - 1) + 1
     const line = code.substring(lineStart, position)
-    
-    // Check if there's a # before the position on this line (comment)
-    // TODO: This false-positives for `#` inside strings like x = "#notacomment"
-    // For a production demo, use tokenizer-based string detection
-    if (line.includes('#')) return true
-    
-    // Check if we're inside quotes by scanning the line
+
     let inString = false
     let stringChar = ''
     for (let i = 0; i < line.length; i++) {
@@ -112,7 +112,10 @@ export class Translator {
         } else if (ch === stringChar) {
           inString = false
         }
+        continue
       }
+      // '#' outside a string starts a comment
+      if (ch === '#' && !inString) return true
     }
     return inString
   }

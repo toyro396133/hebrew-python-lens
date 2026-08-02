@@ -36,7 +36,9 @@
     "async": "אסינכרוני",
     "await": "חכה",
     "match": "התאם",
-    "case": "מקרה"
+    "case": "מקרה",
+    "type": "טיפוס",
+    "override": "עקוף"
   },
   "builtin_functions": {
     "print": "הדפס",
@@ -51,7 +53,7 @@
     "set": "קבוצה",
     "tuple": "זוג",
     "bool": "בוליאני",
-    "type": "סוג",
+
     "isinstance": "האם_מופע",
     "issubclass": "האם_תת_מחלקה",
     "open": "פתח",
@@ -94,7 +96,8 @@
     "staticmethod": "שיטה_סטטית",
     "classmethod": "שיטת_מחלקה",
     "super": "על",
-    "self": "עצמי"
+    "self": "עצמי",
+    "buffer": "חוצץ"
   },
   "operators": {
     "==": "שווה_ל",

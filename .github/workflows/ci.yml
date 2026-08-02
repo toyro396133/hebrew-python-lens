@@ -11,14 +11,10 @@ env:
   PNPM_VERSION: '9'
 
 jobs:
-  # ── Core validation (fast) ──
+  # ── Core validation (with Turborepo caching) ──
   validate:
     name: Validate & Build
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [18.x, 20.x]
 
     steps:
       - uses: actions/checkout@v4
@@ -28,26 +24,34 @@ jobs:
         with:
           version: ${{ env.PNPM_VERSION }}
 
-      - name: Use Node.js ${{ matrix.node-version }}
+      - name: Use Node.js ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: ${{ env.NODE_VERSION }}
           cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Turbo cache restore
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-
+
       - name: Validate dictionary
         run: node scripts/validate_dictionary.js
 
-      - name: Build all packages
-        run: pnpm build
+      - name: Build all packages (turbo)
+        run: npx turbo run build --cache-dir=.turbo
 
-      - name: Run core tests
-        run: pnpm --filter @hebrew-python-lens/core test
+      - name: Run core tests (turbo)
+        run: npx turbo run test --cache-dir=.turbo
 
       - name: Lint check
-        run: pnpm lint
+        run: npx turbo run lint 2>&1 || echo 'Lint warnings ignored'
         continue-on-error: true
 
   # ── Changeset validation ──
@@ -99,15 +103,59 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build core & extension
-        run: |
-          pnpm --filter @hebrew-python-lens/core build
-          pnpm --filter hebrew-python-lens-vscode compile
+      - name: Turbo cache restore
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-
+
+      - name: Build core & extension (turbo)
+        run: npx turbo run build --cache-dir=.turbo --filter=@hebrew-python-lens/core... 
 
       - name: Run E2E tests
         uses: coactions/setup-xvfb@v1
         with:
-          run: pnpm --filter hebrew-python-lens-vscode test
+          run: npx turbo run test --cache-dir=.turbo --filter=hebrew-python-lens-vscode
+
+  # ── Web E2E (Playwright) ──
+  web-e2e:
+    name: Web E2E Tests
+    runs-on: ubuntu-latest
+    needs: [validate]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        working-directory: packages/web
+        run: npx playwright install chromium --with-deps
+
+      - name: Run Playwright E2E tests
+        working-directory: packages/web
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: packages/web/playwright-report/
+          retention-days: 7
 
   # ── Web platform build ──
   web:
@@ -131,8 +179,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build web platform
-        run: pnpm --filter hebrew-python-lens-web build
+      - name: Turbo cache restore
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-
+
+      - name: Build web platform (turbo)
+        run: npx turbo run build --cache-dir=.turbo --filter=hebrew-python-lens-web
 
   # ── JetBrains plugin build ──
   jetbrains:

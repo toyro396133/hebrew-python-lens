@@ -2,15 +2,15 @@
   "name": "Hebrew Python Lens",
   "short_name": "HPL",
   "description": "שכבת תצוגה דו-כיוונית בעברית לכתיבת קוד Python",
-  "start_url": "/?source=pwa",
+  "start_url": "./?source=pwa",
   "display": "standalone",
   "background_color": "#0a0e27",
   "theme_color": "#4fc3f7",
   "orientation": "any",
-  "scope": "/",
+  "scope": "./",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

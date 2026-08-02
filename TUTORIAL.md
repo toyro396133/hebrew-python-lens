@@ -3,6 +3,7 @@
 ## 🎯 מה זה?
 
 Hebrew Python Lens היא שכבת תצוגה דו-כיוונית:
+
 - **אתה רואה** — Python בעברית (`אם`, `עבור`, `הדפס`)
 - **הדיסק שומר** — Python באנגלית תקנית (`if`, `for`, `print`)
 - **Git מראה** — אנגלית בלבד. הצוות לא צריך לדעת עברית.
@@ -12,13 +13,15 @@ Hebrew Python Lens היא שכבת תצוגה דו-כיוונית:
 ## 📥 התקנה
 
 ### VS Code (דסקטופ)
+
 ```bash
 # Marketplace → חפש "Hebrew Python Lens" → Install
 # או משורת הפקודה:
-code --install-extension your-publisher-name.hebrew-python-lens-vscode
+code --install-extension hebrewpythonlens.hebrew-python-lens-vscode
 ```
 
 ### VS Code for the Web (vscode.dev / github.dev)
+
 1. פתח [vscode.dev](https://vscode.dev)
 2. לחץ על סמל ההרחבות (Extensions) בצד שמאל
 3. חפש "Hebrew Python Lens"
@@ -28,14 +31,16 @@ code --install-extension your-publisher-name.hebrew-python-lens-vscode
 > **💡 טיפ**: ההרחבה עובדת גם ב-[github.dev](https://github.dev) וב-[Codespaces](https://github.com/features/codespaces) — אין צורך בהתקנה נפרדת.
 
 ### JetBrains (PyCharm)
+
 ```bash
 # Settings → Plugins → Marketplace → חפש "Hebrew Python Lens"
 ```
 
 ### Neovim
+
 ```lua
 -- עם lazy.nvim:
-{ 'your-username/hebrew-python-lens', dir = 'extensions/neovim' }
+{ 'toyro396133/hebrew-python-lens', dir = 'extensions/neovim' }
 ```
 
 ---
@@ -63,16 +68,19 @@ code --install-extension your-publisher-name.hebrew-python-lens-vscode
 ### 3. תרגום קובץ שלם
 
 **מאנגלית לעברית** (לתצוגה בלבד):
+
 - Command Palette → `Translate Current File to Hebrew`
 - יוצר קובץ חדש לא-שמור עם הקוד בעברית
 
 **מעברית לאנגלית** (לשמירה/שיתוף):
+
 - Command Palette → `Translate Current File to English`
 - יוצר קובץ חדש לא-שמור עם הקוד באנגלית תקנית
 
 ### 4. הצצה על המקור (Hover)
 
 רחף עם העכבר מעל מילה בעברית → תראה את התרגום לאנגלית:
+
 ```
 אם   ←→   if
 הדפס ←→   print
@@ -81,6 +89,7 @@ code --install-extension your-publisher-name.hebrew-python-lens-vscode
 ### 5. InlayHint (הצגה בשורה)
 
 ליד כל מילת מפתח תופיע ההקבלה בעברית:
+
 ```
 if ← אם   True ← אמת
 ```
@@ -107,17 +116,18 @@ if ← אם   True ← אמת
 
 ### הגדרות VS Code
 
-| הגדרה | ברירת מחדל | תיאור |
-|--------|-----------|-------|
-| `hebrewPythonLens.enabled` | `true` | הפעלה/כיבוי |
-| `hebrewPythonLens.debounceDelay` | `300` | השהיה בתרגום (ms) |
-| `hebrewPythonLens.showOriginalOnHover` | `true` | הצגת אנגלית על hover |
+| הגדרה                                  | ברירת מחדל | תיאור                |
+| -------------------------------------- | ---------- | -------------------- |
+| `hebrewPythonLens.enabled`             | `true`     | הפעלה/כיבוי          |
+| `hebrewPythonLens.debounceDelay`       | `300`      | השהיה בתרגום (ms)    |
+| `hebrewPythonLens.showOriginalOnHover` | `true`     | הצגת אנגלית על hover |
 
 ---
 
 ## 📐 דוגמאות קוד
 
 ### תנאים
+
 ```python
 # מה שאתה רואה:
 אם True:
@@ -133,6 +143,7 @@ else:
 ```
 
 ### לולאות
+
 ```python
 # מה שאתה רואה:
 עבור i בטווח(10):
@@ -144,6 +155,7 @@ for i in range(10):
 ```
 
 ### פונקציות
+
 ```python
 # מה שאתה רואה:
 הגדר חיבור(א, ב):
@@ -159,6 +171,7 @@ print(add(3, 4))
 ```
 
 ### מודולים
+
 ```python
 # מה שאתה רואה:
 ייבא מערכת_הפעלה
@@ -196,9 +209,10 @@ os.listdir(".")
 
 ## 🎥 סרטון הדרכה
 
-*🎬 סרטון הדרכה קצר (2 דקות) יוצר בקרוב!*
+_🎬 סרטון הדרכה קצר (2 דקות) יוצר בקרוב!_
 
 בינתיים, הנה השלבים המהירים:
+
 1. התקן את ההרחבה
 2. פתח קובץ Python
 3. הקלד `אם` + רווח → צפה בקסם
@@ -223,4 +237,6 @@ os.listdir(".")
 
 ---
 
-> 💡 **מצאת באג? יש רעיון לשיפור?** פתח Issue ב-[GitHub](https://github.com/yourusername/hebrew-python-lens)
+> 💡 **מצאת באג? יש רעיון לשיפור?** פתח Issue ב-[GitHub](https://github.com/toyro396133/hebrew-python-lens)
+
+> 📦 **רוצה לפרסם גרסה?** עקוב אחרי [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) — כל ה-placeholders וה-secrets הדרושים לפני הפצה.

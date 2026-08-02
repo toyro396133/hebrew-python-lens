@@ -9,9 +9,16 @@
  */
 
 const CACHE_NAME = 'hpl-v1'
+
+// Compute the deployment base path from this SW's own URL, so caching works
+// both at a domain root (Vercel) and on a GitHub Pages project subpath
+// (e.g. /hebrew-python-lens/). Relative URLs in a SW resolve against its
+// own script location, so './' is always the site root of this deployment.
+const BASE = new URL('./', self.location.href)
+
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
+  BASE.href,
+  new URL('index.html', BASE.href).href,
 ]
 
 // Install: pre-cache app shell
@@ -45,9 +52,11 @@ self.addEventListener('fetch', event => {
   // Only handle same-origin requests
   if (url.origin !== self.location.origin) return
 
+  const basePath = BASE.pathname.replace(/\/$/, '')
+
   // Static assets (JS, CSS, fonts): cache-first
   if (
-    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith(basePath + '/assets/') ||
     url.pathname.endsWith('.woff2') ||
     url.pathname.endsWith('.woff') ||
     url.pathname.endsWith('.ttf') ||
@@ -67,7 +76,7 @@ self.addEventListener('fetch', event => {
   }
 
   // HTML / main pages: network-first with cache fallback
-  if (url.pathname === '/' || url.pathname.endsWith('.html')) {
+  if (url.pathname === basePath || url.pathname === basePath + '/' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(event.request)
         .then(response => {

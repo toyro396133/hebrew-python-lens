@@ -38,7 +38,8 @@ tasks {
     }
 
     publishPlugin {
-        token.set(System.getenv("PUBLISH_TOKEN"))
+        // Must match the env var name used in cd.yml (JETBRAINS_MARKETPLACE_TOKEN)
+        token.set(System.getenv("JETBRAINS_MARKETPLACE_TOKEN"))
     }
 }
 

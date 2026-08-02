@@ -1,7 +1,5 @@
 import React from 'react'
-
-const MARKETPLACE_URL = 'https://marketplace.visualstudio.com/items?itemName=your-publisher-name.hebrew-python-lens-vscode'
-const VSCODE_DEV_URL = 'https://vscode.dev/redirect?url=vscode:extension/your-publisher-name.hebrew-python-lens-vscode'
+import { MARKETPLACE_URL, OPENVSX_URL, VSCODE_DEV_URL } from '../config'
 
 export default function Hero() {
   return (
@@ -29,7 +27,15 @@ export default function Hero() {
         </p>
 
         <div className="hero-actions">
-          <a href="#demo" className="btn btn-primary">
+          <a
+            href="#demo"
+            className="btn btn-primary"
+            onClick={(e) => {
+              // HashRouter owns the URL hash — scroll via JS instead of a hash anchor
+              e.preventDefault()
+              document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' })
+            }}
+          >
             <span>🚀</span> נסה עכשיו
           </a>
           <a href={VSCODE_DEV_URL}
@@ -54,7 +60,7 @@ export default function Hero() {
             <span>Install from Marketplace</span>
           </a>
           <span className="badges-separator">|</span>
-          <a href="https://open-vsx.org/extension/your-publisher-name/hebrew-python-lens-vscode"
+          <a href={OPENVSX_URL}
              target="_blank"
              rel="noopener noreferrer"
              className="marketplace-badge">

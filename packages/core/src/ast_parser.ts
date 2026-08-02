@@ -222,13 +222,25 @@ export class PythonASTParser {
 
   private findSkipRanges(line: string): MatchRange[] {
     const ranges: MatchRange[] = [];
-    const commentStart = line.indexOf('#');
+    // Collect string ranges first so a `#` inside a string
+    // (e.g. x = "#notacomment") is NOT treated as a comment start.
+    this.findStringRanges(line, ranges);
+    const commentStart = this.findCommentStart(line, ranges);
     if (commentStart !== -1) {
       ranges.push({ text: line.substring(commentStart), start: commentStart, end: line.length });
     }
-    this.findStringRanges(line, ranges);
     ranges.sort((a, b) => a.start - b.start);
     return this.mergeRanges(ranges);
+  }
+
+  /** Find the first '#' that is outside any string range (i.e. a real comment). */
+  private findCommentStart(line: string, stringRanges: MatchRange[]): number {
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] !== '#') continue;
+      const insideString = stringRanges.some(r => i >= r.start && i < r.end);
+      if (!insideString) return i;
+    }
+    return -1;
   }
 
   private findStringRanges(line: string, ranges: MatchRange[]): void {

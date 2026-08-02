@@ -1,0 +1,1 @@
+rootProject.name = "hebrew-python-lens"

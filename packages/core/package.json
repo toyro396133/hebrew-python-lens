@@ -10,12 +10,6 @@
     "lint": "eslint src/**/*.ts",
     "clean": "rm -rf dist"
   },
-  "jest": {
-    "preset": "ts-jest",
-    "testEnvironment": "node",
-    "roots": ["<rootDir>/src"],
-    "testMatch": ["**/__tests__/**/*.test.ts"]
-  },
   "keywords": [
     "python",
     "hebrew",
@@ -23,7 +17,7 @@
     "ast",
     "parser"
   ],
-  "author": "Your Name",
+  "author": "Hebrew Python Lens",
   "license": "MIT",
   "devDependencies": {
     "@types/jest": "^29.5.11",

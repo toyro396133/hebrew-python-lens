@@ -4,7 +4,54 @@
       <stop offset="0%" stop-color="#4fc3f7"/>
       <stop offset="100%" stop-color="#7c4dff"/>
     </linearGradient>
+    <linearGradient id="code-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.15)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.05)"/>
+    </linearGradient>
   </defs>
-  <rect width="100" height="100" rx="20" fill="url(#bg)"/>
-  <text x="50" y="68" font-family="Arial" font-size="55" font-weight="bold" fill="white" text-anchor="middle">עב</text>
+
+  <!-- Background rounded rect -->
+  <rect width="100" height="100" rx="22" fill="url(#bg)"/>
+
+  <!-- Inner code window decoration -->
+  <rect x="12" y="18" width="76" height="64" rx="8" fill="url(#code-bg)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+
+  <!-- Window dots -->
+  <circle cx="22" cy="28" r="3" fill="#ff6f61" opacity="0.8"/>
+  <circle cx="34" cy="28" r="3" fill="#ffd740" opacity="0.8"/>
+  <circle cx="46" cy="28" r="3" fill="#69f0ae" opacity="0.8"/>
+
+  <!-- Code line 1: הדפס("שלום") -->
+  <text x="24" y="44" font-family="'JetBrains Mono','Rubik',monospace" font-size="8.5" font-weight="600" fill="white" text-anchor="start">
+    <tspan fill="#80d8ff">הדפס</tspan>
+    <tspan fill="white">(</tspan>
+    <tspan fill="#ffd740">"</tspan>
+    <tspan fill="#ffd740">שלום</tspan>
+    <tspan fill="#ffd740">"</tspan>
+    <tspan fill="white">)</tspan>
+  </text>
+
+  <!-- Code line 2: עבור i ב טווח -->
+  <text x="24" y="56" font-family="'JetBrains Mono','Rubik',monospace" font-size="8.5" font-weight="600" fill="white" text-anchor="start">
+    <tspan fill="#80d8ff">עבור</tspan>
+    <tspan fill="white"> i </tspan>
+    <tspan fill="#80d8ff">ב</tspan>
+    <tspan fill="white"> </tspan>
+    <tspan fill="#80d8ff">טווח</tspan>
+    <tspan fill="white">(</tspan>
+    <tspan fill="#b388ff">10</tspan>
+    <tspan fill="white">):</tspan>
+  </text>
+
+  <!-- Code line 3: cursor -->
+  <text x="24" y="68" font-family="'JetBrains Mono',monospace" font-size="8.5" fill="white" text-anchor="start">
+    <tspan opacity="0.3">    </tspan>
+    <tspan fill="#80d8ff">הדפס</tspan>
+    <tspan fill="white">(i)</tspan>
+  </text>
+
+  <!-- Blinking cursor -->
+  <rect x="56" y="63" width="4" height="9" rx="1" fill="white" opacity="0.8">
+    <animate attributeName="opacity" values="0.1;0.8;0.1" dur="1.2s" repeatCount="indefinite"/>
+  </rect>
 </svg>
