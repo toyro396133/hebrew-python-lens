@@ -1,13 +1,14 @@
 {
   "$schema": "https://unpkg.com/@changesets/config@3.1.4/schema.json",
-  "changelog": "@changesets/changelog-github",
-  "commit": false,
-  "fixed": [
-    ["@hebrew-python-lens/core", "hebrew-python-lens-web"]
+  "changelog": [
+    "@changesets/changelog-github",
+    { "repo": "toyro396133/hebrew-python-lens" }
   ],
+  "commit": false,
+  "fixed": [["@hebrew-python-lens/core", "hebrew-python-lens-web"]],
   "linked": [],
   "access": "public",
-  "baseBranch": "main",
+  "baseBranch": "master",
   "updateInternalDependencies": "patch",
   "ignore": [],
   "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {

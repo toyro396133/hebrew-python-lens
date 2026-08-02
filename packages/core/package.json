@@ -1,6 +1,6 @@
 {
   "name": "@hebrew-python-lens/core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Core library for Hebrew Python Lens - dictionary and AST parser",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

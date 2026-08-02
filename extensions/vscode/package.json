@@ -2,7 +2,7 @@
   "name": "hebrew-python-lens-vscode",
   "displayName": "Hebrew Python Lens",
   "description": "שכבת תצוגה דו-כיוונית בעברית לכתיבת קוד Python — Bi-directional Hebrew display layer for Python",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "hebrewpythonlens",
   "license": "MIT",
   "engines": {
